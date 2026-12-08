@@ -27,3 +27,5 @@ jobs:
           if [ -d tests ]; then
             python -m unittest discover -s tests -t . -q || python -m pytest -q
           fi
+      - name: Smoke check
+        run: test -f README.md
