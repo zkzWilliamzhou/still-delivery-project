@@ -1,0 +1,29 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: src:.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest
+          if [ -f still/requirements.txt ]; then python -m pip install -r still/requirements.txt; fi
+          if [ -f still/pyproject.toml ] || [ -f still/setup.py ]; then python -m pip install -e ./still || true; fi
+      - name: Run tests
+        working-directory: still
+        run: |
+          python -m compileall -q .
+          if [ -d tests ]; then
+            python -m unittest discover -s tests -t . -q || python -m pytest -q
+          fi
